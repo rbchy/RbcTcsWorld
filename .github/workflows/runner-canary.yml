@@ -12,7 +12,7 @@ on:
     paths: ['.github/workflows/runner-canary.yml']
 
 permissions:
-  contents: read
+  contents: write                 # requested by the (skipped) portfolio-stats job of ci.yml; nothing is written
   pages: write                    # requested by the (skipped) publish job of ci.yml; nothing is published
   id-token: write
 

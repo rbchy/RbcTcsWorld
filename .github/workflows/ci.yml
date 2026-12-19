@@ -50,6 +50,14 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: backend-coverage, path: backend/target/site/jacoco }
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-backend-tests-${{ strategy.job-index }}
+          path: |
+            backend/target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
 
   mutation-tests:
     name: Mutation testing (PIT)
@@ -191,6 +199,14 @@ jobs:
         with:
           name: playwright-report
           path: playwright/playwright-report
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-playwright-${{ strategy.job-index }}
+          path: |
+            playwright/junit.xml
+          if-no-files-found: ignore
 
   mobile-android:
     name: Appium - Chrome on an Android emulator
@@ -265,6 +281,14 @@ jobs:
             automation/target/allure-results
             appium.log
             backend.log
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-mobile-android-${{ strategy.job-index }}
+          path: |
+            automation/target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
 
   mobile-ios:
     name: Appium - Safari on an iOS Simulator
@@ -345,6 +369,14 @@ jobs:
             automation/target/allure-results
             appium.log
             backend.log
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-mobile-ios-${{ strategy.job-index }}
+          path: |
+            automation/target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
 
   api-automation:
     name: API + DB + BDD + Selenium UI tests (PostgreSQL)
@@ -463,6 +495,14 @@ jobs:
             backend.log
             backend-2.log
             frontend.log
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-api-automation-${{ strategy.job-index }}
+          path: |
+            automation/target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
 
   jenkinsfile-lint:
     name: Jenkinsfile lint (real Jenkins, declarative validator)
@@ -859,3 +899,17 @@ jobs:
         with: { path: site }
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # Counts the tests above from their JUnit reports and publishes portfolio-stats.json, which keeps the
+  # portfolio (rbchy.github.io/rbchy, the resume, github.com/rbchy) up to date. Never turns CI red.
+  # Counted like the README: backend + API/DB/BDD/UI + Playwright (every browser/device) + Appium;
+  # the Firefox/Edge reruns and the Docker smoke test are not counted again. Not on a runner-canary run.
+  portfolio-stats:
+    if: ${{ !inputs.runner }}
+    needs: [backend-tests, api-automation, playwright, mobile-android, mobile-ios]
+    permissions:
+      contents: write
+    uses: rbchy/rbchy/.github/workflows/portfolio-stats.yml@main
+    with:
+      files: "**/TEST-*.xml **/junit.xml"
+      count: all   # Android and iOS run the same 4 Appium tests: both count, as in the README

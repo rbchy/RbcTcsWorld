@@ -912,3 +912,4 @@ jobs:
     uses: rbchy/rbchy/.github/workflows/portfolio-stats.yml@main
     with:
       files: "**/TEST-*.xml **/junit.xml"
+      count: all   # Android and iOS run the same 4 Appium tests: both count, as in the README

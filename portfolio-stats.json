@@ -1,0 +1,8 @@
+{
+  "name": "RbcTcsWorld",
+  "tests": 2039,
+  "result": "2,039 tests · 19 / 19 gates · 0 flaky",
+  "passed": 2034,
+  "skipped": 5,
+  "counted_from": "JUnit reports of the latest green CI run on the default branch"
+}
